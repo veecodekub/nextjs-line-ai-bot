@@ -79,10 +79,13 @@ export async function POST(req: NextRequest) {
         }
       } else {
         const { text } = await generateText({
-          model: wrapLanguageModel({
-            model: openai("gpt-5-mini"),
-            middleware: devToolsMiddleware(),
-          }),
+          model:
+            process.env.NODE_ENV === "development"
+              ? wrapLanguageModel({
+                  model: openai("gpt-5-mini"),
+                  middleware: devToolsMiddleware(),
+                })
+              : openai("gpt-5-mini"),
           tools: {
             web_search: openai.tools.webSearch({
               searchContextSize: "low",
